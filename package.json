@@ -1,7 +1,7 @@
 {
   "name": "pixkit-br",
   "version": "0.1.0",
-  "description": "Generate, parse and validate Brazilian Pix BR Code (EMV) payloads. CLI, library, MCP server and agent skill. Local-first \u2014 not a PSP, does not move money.",
+  "description": "Generate, parse and validate Brazilian Pix BR Code (EMV) payloads. CLI, library, MCP server and agent skill. Local-first — not a PSP, does not move money.",
   "keywords": [
     "pix",
     "brcode",
@@ -63,5 +63,13 @@
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.46.4",
     "vitest": "^3.2.4"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/victorvlr/pixkit.git"
+  },
+  "homepage": "https://github.com/victorvlr/pixkit#readme",
+  "bugs": {
+    "url": "https://github.com/victorvlr/pixkit/issues"
   }
 }

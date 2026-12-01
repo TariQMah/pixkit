@@ -9,7 +9,9 @@ Generate, parse and validate Brazilian **Pix Copia e Cola** payloads (BR Code / 
 
 > **This is not a PSP and does not move money.** PixKit only builds and inspects BR Code payloads and QR images on your machine. It never talks to a bank, the DICT or the Bacen APIs.
 
-<!-- Add a terminal GIF here (`docs/demo.gif`). Record one with VHS: `vhs demo.tape`. -->
+![PixKit CLI generating, validating and parsing a static Pix Copia e Cola payload](docs/demo.gif)
+
+Recorded with [VHS](https://github.com/charmbracelet/vhs) from [`demo.tape`](./demo.tape).
 
 ```bash
 npx pixkit-br generate \
