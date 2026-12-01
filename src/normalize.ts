@@ -42,3 +42,22 @@ export function normalizeMerchantName(input: string) {
 export function normalizeMerchantCity(input: string) {
   return normalizeMerchantText(input, MERCHANT_CITY_MAX, 'merchantCity');
 }
+
+/**
+ * infoAdicional is a free-text field, but EMV TLV length is a 2-digit character
+ * count and bank readers expect a single-byte (ASCII) payload. Accents are
+ * stripped; remaining non-ASCII is dropped.
+ */
+export function normalizeAdditionalInfo(input: string): { value: string; changed: boolean } {
+  const stripped = stripDiacritics(input)
+    .replace(/[^\x20-\x7E]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (stripped.length === 0) {
+    throw new PixkitError(
+      'INVALID_INFO_ADICIONAL',
+      'infoAdicional is empty after ASCII normalization',
+    );
+  }
+  return { value: stripped, changed: stripped !== input };
+}

@@ -45,7 +45,8 @@ export function detectAndNormalizeKey(raw: string): NormalizedPixKey {
     if (!EMAIL_RE.test(trimmed)) {
       throw new PixkitError('INVALID_KEY', `Invalid e-mail Pix key: "${trimmed}"`);
     }
-    return { type: 'email', value: trimmed };
+    // DICT stores e-mail keys in lowercase; the Bacen manual examples are lowercase too.
+    return { type: 'email', value: trimmed.toLowerCase() };
   }
 
   if (UUID_LOOSE_RE.test(trimmed)) {

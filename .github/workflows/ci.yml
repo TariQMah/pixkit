@@ -24,3 +24,4 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: node dist/cli.js generate --key 123e4567-e12b-12d1-a456-426655440000 --name "Fulano de Tal" --city BRASILIA
+      - run: npm pack --dry-run

@@ -141,11 +141,12 @@ export function validatePix(input: string): ValidationResult {
   }
 
   if (parsed.transactionAmount !== undefined) {
-    if (!/^\d{1,10}(\.\d{1,2})?$/.test(parsed.transactionAmount)) {
+    const amount = parsed.transactionAmount;
+    if (!/^(?:0|[1-9]\d*)(?:\.\d{1,2})?$/.test(amount) || Number(amount) <= 0) {
       issues.push(
         error(
           'AMOUNT_FORMAT',
-          `Field 54 (Amount) has an invalid format: "${parsed.transactionAmount}"`,
+          `Field 54 (Amount) must be a positive number with at most 2 decimal places and no leading zeros, got "${amount}"`,
           'amount',
         ),
       );

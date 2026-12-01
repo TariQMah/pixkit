@@ -26,6 +26,13 @@ describe('detectAndNormalizeKey', () => {
     });
   });
 
+  it('lowercases e-mail keys', () => {
+    expect(detectAndNormalizeKey('Loja@Exemplo.COM')).toEqual({
+      type: 'email',
+      value: 'loja@exemplo.com',
+    });
+  });
+
   it('normalizes EVP to lowercase and CNPJ letters to uppercase', () => {
     expect(detectAndNormalizeKey('123E4567-E12B-12D1-A456-426655440000').value).toBe(
       '123e4567-e12b-12d1-a456-426655440000',

@@ -34,12 +34,21 @@ async function runCli(args: string[]): Promise<{ stdout: string; stderr: string;
 }
 
 describe('CLI (node dist/cli.js)', () => {
-  it('generates, parses, validates and writes a QR when the build output exists', async () => {
-    if (!(await builtCliExists())) {
-      // Unit tests run before `npm run build`. The post-build smoke is documented
-      // in scripts/smoke.sh and run manually as `node dist/cli.js`.
-      return;
-    }
+  it('prints help and version with exit code 0', async () => {
+    if (!(await builtCliExists())) return;
+    const help = await runCli(['--help']);
+    expect(help.code).toBe(0);
+    expect(help.stdout).toMatch(/generate|parse|validate|qr/i);
+    const generateHelp = await runCli(['generate', '--help']);
+    expect(generateHelp.code).toBe(0);
+    expect(generateHelp.stdout).toMatch(/--key/);
+    const version = await runCli(['--version']);
+    expect(version.code).toBe(0);
+    expect(version.stdout.trim()).toBe('0.1.0');
+  });
+
+  it('generates, parses, validates and writes QR files when the build output exists', async () => {
+    if (!(await builtCliExists())) return;
 
     const generated = await runCli([
       'generate',
@@ -74,9 +83,67 @@ describe('CLI (node dist/cli.js)', () => {
 
     const dir = join(tmpdir(), 'pixkit-cli-test');
     await mkdir(dir, { recursive: true });
-    const out = join(dir, 'pix.svg');
-    const qr = await runCli(['qr', BACEN_STATIC_PAYLOAD, '--out', out]);
-    expect(qr.code).toBe(0);
-    expect(await readFile(out, 'utf8')).toMatch(/<svg/i);
+    const svgOut = join(dir, 'pix.svg');
+    const svg = await runCli(['qr', BACEN_STATIC_PAYLOAD, '--out', svgOut]);
+    expect(svg.code).toBe(0);
+    expect(await readFile(svgOut, 'utf8')).toMatch(/<svg/i);
+
+    const pngOut = join(dir, 'pix.png');
+    const png = await runCli(['qr', BACEN_STATIC_PAYLOAD, '--out', pngOut]);
+    expect(png.code).toBe(0);
+    const pngBytes = await readFile(pngOut);
+    expect(pngBytes.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))).toBe(
+      true,
+    );
+  });
+
+  it('reassembles an unquoted payload that was split on spaces (Fulano de Tal)', async () => {
+    if (!(await builtCliExists())) return;
+    // Same argv a shell produces for: pixkit validate 000201...5913Fulano de Tal6008...
+    const pieces = BACEN_STATIC_PAYLOAD.split(' ');
+    expect(pieces.length).toBeGreaterThan(1);
+    const valid = await runCli(['validate', ...pieces]);
+    expect(valid.code).toBe(0);
+    const parsed = await runCli(['parse', ...pieces]);
+    expect(parsed.code).toBe(0);
+    expect(JSON.parse(parsed.stdout)).toMatchObject({ merchantName: 'Fulano de Tal' });
+  });
+
+  it('exits with a non-zero code and a friendly message on errors', async () => {
+    if (!(await builtCliExists())) return;
+
+    const missing = await runCli(['generate']);
+    expect(missing.code).not.toBe(0);
+    expect(missing.stderr).toMatch(/required option|key/i);
+
+    const badKey = await runCli([
+      'generate',
+      '--key',
+      'not-a-key',
+      '--name',
+      'Loja',
+      '--city',
+      'Ribeirao Preto',
+    ]);
+    expect(badKey.code).not.toBe(0);
+    expect(badKey.stderr).toMatch(/INVALID_KEY|key/i);
+
+    const badAmount = await runCli([
+      'generate',
+      '--key',
+      'email@ex.com',
+      '--name',
+      'Loja',
+      '--city',
+      'Ribeirao Preto',
+      '--amount',
+      '0',
+    ]);
+    expect(badAmount.code).not.toBe(0);
+    expect(badAmount.stderr).toMatch(/INVALID_AMOUNT|positive/i);
+
+    const invalidPayload = await runCli(['validate', 'not-a-payload']);
+    expect(invalidPayload.code).not.toBe(0);
+    expect((invalidPayload.stdout + invalidPayload.stderr).length).toBeGreaterThan(0);
   });
 });

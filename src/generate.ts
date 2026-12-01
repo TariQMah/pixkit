@@ -14,18 +14,50 @@ import {
 } from './emv.js';
 import { PixkitError } from './errors.js';
 import { detectAndNormalizeKey } from './keys.js';
-import { normalizeMerchantCity, normalizeMerchantName } from './normalize.js';
+import {
+  normalizeAdditionalInfo,
+  normalizeMerchantCity,
+  normalizeMerchantName,
+} from './normalize.js';
 import type { GenerateStaticPixInput, GenerateStaticPixResult } from './types.js';
 
 const TXID_RE = /^[A-Za-z0-9]{1,25}$/;
 
+/**
+ * Format a Pix transaction amount (EMV 54).
+ * The Bacen/EMV rules used here: decimal point (not comma), at most 2 fraction
+ * digits, no thousands separator, no leading zeros (except amounts < 1, e.g. 0.50),
+ * and the value must be strictly positive. More than 2 decimal places are rejected
+ * rather than rounded, so 10.999 does not silently become 11.00.
+ */
 export function formatAmount(amount: number | string): string {
-  const raw = typeof amount === 'string' ? amount.trim().replace(',', '.') : amount;
-  const value = typeof raw === 'number' ? raw : Number(raw);
+  let value: number;
+  if (typeof amount === 'string') {
+    const text = amount.trim().replace(',', '.');
+    if (!/^(?:0|[1-9]\d*)(?:\.\d{1,2})?$/.test(text)) {
+      throw new PixkitError(
+        'INVALID_AMOUNT',
+        'Amount must be a positive number with at most 2 decimal places (e.g. 10.50), without leading zeros',
+      );
+    }
+    value = Number(text);
+  } else {
+    value = amount;
+  }
   if (!Number.isFinite(value) || value <= 0) {
     throw new PixkitError('INVALID_AMOUNT', 'Amount must be a positive number');
   }
-  const formatted = value.toFixed(2);
+  const rounded = Math.round(value * 100) / 100;
+  if (Math.abs(value - rounded) > 1e-9) {
+    throw new PixkitError(
+      'INVALID_AMOUNT',
+      'Amount must have at most 2 decimal places (e.g. 10.50, not 10.999)',
+    );
+  }
+  const formatted = rounded.toFixed(2);
+  if (formatted === '0.00') {
+    throw new PixkitError('INVALID_AMOUNT', 'Amount must be a positive number');
+  }
   if (formatted.length > AMOUNT_MAX_LEN) {
     throw new PixkitError(
       'INVALID_AMOUNT',
@@ -70,7 +102,11 @@ export function generateStaticPix(input: GenerateStaticPixInput): GenerateStatic
 
   let infoAdicional: string | undefined;
   if (input.infoAdicional !== undefined && input.infoAdicional.trim() !== '') {
-    infoAdicional = input.infoAdicional.trim();
+    const extraInfo = normalizeAdditionalInfo(input.infoAdicional);
+    infoAdicional = extraInfo.value;
+    if (extraInfo.changed) {
+      warnings.push('infoAdicional was normalized to ASCII (accents and some symbols removed)');
+    }
     if (infoAdicional.length > INFO_ADICIONAL_MAX) {
       throw new PixkitError(
         'INVALID_INFO_ADICIONAL',

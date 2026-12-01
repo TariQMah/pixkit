@@ -116,4 +116,34 @@ describe('generateStaticPix', () => {
     expect(result.merchantName).toHaveLength(25);
     expect(result.warnings.some((warning) => warning.includes('merchantName'))).toBe(true);
   });
+
+  it('normalizes ç, ã and similar accents in name, city and description', () => {
+    const result = generateStaticPix({
+      key: 'loja@exemplo.com',
+      merchantName: 'Gonçalves',
+      merchantCity: 'São Paulo',
+      infoAdicional: 'Pedidoção 123',
+      amount: '10.50',
+    });
+    expect(result.merchantName).toBe('Goncalves');
+    expect(result.merchantCity).toBe('Sao Paulo');
+    expect(result.infoAdicional).toBe('Pedidocao 123');
+    expect(result.amount).toBe('10.50');
+    expect(result.warnings.length).toBeGreaterThan(0);
+  });
+
+  it('reproduces the Editor demo command (email, 10.50, Loja, Ribeirao Preto)', () => {
+    const result = generateStaticPix({
+      key: 'email@ex.com',
+      merchantName: 'Loja',
+      merchantCity: 'Ribeirão Preto',
+      amount: '10.50',
+    });
+    expect(result.key).toBe('email@ex.com');
+    expect(result.merchantCity).toBe('Ribeirao Preto');
+    expect(result.amount).toBe('10.50');
+    expect(result.payload).toContain('540510.50');
+    expect(result.payload).toContain('6014Ribeirao Preto');
+    expect(verifyCrc(result.payload)).toBe(true);
+  });
 });

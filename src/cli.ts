@@ -89,11 +89,11 @@ generateFlags(generateCmd)
 program
   .command('parse')
   .description('Parse a Pix Copia e Cola payload into fields')
-  .argument('<payload>', 'Pix payload (whitespace is ignored)')
+  .argument('<payload...>', 'Pix payload (quote it, or paste it; pieces are joined with spaces)')
   .option('--json', 'Print JSON (default)', true)
-  .action((payload: string, opts: { json?: boolean }) => {
+  .action((parts: string[], opts: { json?: boolean }) => {
     try {
-      printOutput(parsePix(payload), opts.json !== false);
+      printOutput(parsePix(parts.join(' ')), opts.json !== false);
     } catch (error) {
       fail(error);
     }
@@ -102,10 +102,10 @@ program
 program
   .command('validate')
   .description('Validate a Pix payload (CRC, required fields, sizes, key format)')
-  .argument('<payload>', 'Pix payload (whitespace is ignored)')
+  .argument('<payload...>', 'Pix payload (quote it, or paste it; pieces are joined with spaces)')
   .option('--json', 'Print a JSON report', false)
-  .action((payload: string, opts: { json?: boolean }) => {
-    const result = validatePix(payload);
+  .action((parts: string[], opts: { json?: boolean }) => {
+    const result = validatePix(parts.join(' '));
     if (opts.json) {
       printOutput(result, true);
     } else if (result.valid) {
@@ -127,7 +127,10 @@ const qrCmd = program
   .description('Render a QR code (PNG or SVG) from a payload, or from generate flags');
 
 qrCmd
-  .argument('[payload]', 'Existing Pix payload. Omit and pass --key/--name/--city to generate one')
+  .argument(
+    '[payload...]',
+    'Existing Pix payload. Omit and pass --key/--name/--city to generate one. Pieces are joined with spaces.',
+  )
   .addOption(new Option('-o, --out <file>', 'Output path (.png or .svg)').makeOptionMandatory())
   .option('-k, --key <key>', 'Pix key (when generating)')
   .option('-n, --name <name>', 'Receiver name (when generating)')
@@ -138,7 +141,7 @@ qrCmd
   .option('--json', 'Print a JSON result', false)
   .action(
     async (
-      payloadArg: string | undefined,
+      payloadParts: string[] | undefined,
       opts: {
         out: string;
         key?: string;
@@ -151,7 +154,7 @@ qrCmd
       },
     ) => {
       try {
-        let payload = payloadArg;
+        let payload = payloadParts && payloadParts.length > 0 ? payloadParts.join(' ') : undefined;
         if (!payload) {
           if (!opts.key || !opts.name || !opts.city) {
             throw new Error(

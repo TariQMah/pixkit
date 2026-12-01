@@ -39,7 +39,7 @@
     "README.md"
   ],
   "scripts": {
-    "build": "tsc -p tsconfig.build.json",
+    "build": "tsc -p tsconfig.build.json && node scripts/chmod-bins.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
     "lint": "eslint . && prettier --check .",
@@ -56,10 +56,13 @@
   "devDependencies": {
     "@eslint/js": "^9.39.1",
     "@types/node": "^24.10.1",
+    "@types/pngjs": "^6.0.5",
     "@types/qrcode": "^1.5.5",
     "eslint": "^9.39.1",
     "eslint-config-prettier": "^10.1.8",
+    "jsqr": "^1.4.0",
     "pix-utils": "^2.8.2",
+    "pngjs": "^7.0.0",
     "prettier": "^3.6.2",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.46.4",
