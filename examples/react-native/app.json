@@ -1,0 +1,17 @@
+{
+  "expo": {
+    "name": "PixKit React Native example",
+    "slug": "pixkit-example",
+    "version": "1.0.0",
+    "scheme": "pixkit-example",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "com.example.pixkit"
+    }
+  }
+}
