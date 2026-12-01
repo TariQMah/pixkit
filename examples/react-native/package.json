@@ -1,0 +1,25 @@
+{
+  "name": "pixkit-example-react-native",
+  "version": "1.0.0",
+  "private": true,
+  "main": "expo/AppEntry.js",
+  "scripts": {
+    "start": "expo start",
+    "android": "expo start --android",
+    "ios": "expo start --ios"
+  },
+  "dependencies": {
+    "expo": "~55.0.0",
+    "expo-clipboard": "~8.0.0",
+    "expo-status-bar": "~3.0.0",
+    "pixkit-br": "github:victorvlr/pixkit",
+    "react": "19.2.4",
+    "react-native": "0.83.0",
+    "react-native-qrcode-svg": "^6.3.0",
+    "react-native-svg": "^15.12.0"
+  },
+  "devDependencies": {
+    "@types/react": "~19.2.0",
+    "typescript": "~5.9.0"
+  }
+}
