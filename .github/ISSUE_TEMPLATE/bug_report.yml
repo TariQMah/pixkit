@@ -1,0 +1,27 @@
+name: Bug report
+description: Something is not working as expected
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for taking the time to report a bug. PixKit is not a PSP and does not move money — please do not attach live payment credentials.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: Describe the bug. If you share a payload, use only test keys.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: How to reproduce
+      description: CLI command, library snippet, or MCP tool call.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: PixKit version / commit
+    validations:
+      required: false

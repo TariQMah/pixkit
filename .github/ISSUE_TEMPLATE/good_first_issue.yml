@@ -1,0 +1,17 @@
+name: Good first issue proposal
+description: Suggest a small, well-scoped task for new contributors
+labels: ['good first issue']
+body:
+  - type: textarea
+    id: task
+    attributes:
+      label: Task
+      description: A concrete, self-contained change (tests welcome).
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+    validations:
+      required: true
